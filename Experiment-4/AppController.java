@@ -3,48 +3,47 @@ package com.example.demo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
-/**
- * MVC Controller – serves Thymeleaf HTML views.
- */
 @Controller
 public class AppController {
 
-    @Autowired
-    private StaffManager manager;
+	@Autowired
+	BookManager manager;
 
-    /* Home page – list all staff */
-    @GetMapping("/")
-    public String showHomePage(Model model) {
-        model.addAttribute("stafflist", manager.getAllStaff());
-        return "index";
-    }
+	@GetMapping("/")
+	public String showHomePage(Model model) {
+		model.addAttribute("booklist",manager.getAllBook());
+		return "index";
+	}
 
-    /* Show "create" form */
-    @GetMapping("/new")
-    public String showCreatePage() {
-        return "create_book_form";
-    }
+	@GetMapping("/new")
+	public String showCreatePage() {
+		return "create_book_form";
+	}
 
-    /* Save (create or update) */
-    @PostMapping("/save")
-    public String saveStaff(@ModelAttribute Staff staff) {
-        manager.saveStaff(staff);
-        return "redirect:/";
-    }
+	@PostMapping("/save")
+	public String saveBook(@ModelAttribute Book book) {
+		manager.saveBook(book);
+		return "redirect:/";
+	}
 
-    /* Show "edit" form */
-    @GetMapping("/edit/{id}")
-    public String editStaff(@PathVariable Long id, Model model) {
-        model.addAttribute("staff", manager.getStaffById(id));
-        return "edit_form";
-    }
+	@GetMapping("/edit/{id}")
+	public String editBook(@PathVariable Long id, Model model) {
+		model.addAttribute("staff", manager.getBookById(id));
+		return "edit_form";
 
-    /* Delete and redirect */
-    @GetMapping("/delete/{id}")
-    public String deleteStaff(@PathVariable Long id) {
-        manager.deleteStaff(id);
-        return "redirect:/";
-    }
+	}
+
+	@GetMapping("/delete/{id}")
+	public String deleteBook(@PathVariable Long id, Model model) {
+		manager.deleteBook(id);
+		return "redirect:/";
+
+	}
+
+
 }

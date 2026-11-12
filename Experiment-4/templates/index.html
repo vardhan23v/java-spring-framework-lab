@@ -1,33 +1,33 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="ISO-8859-1">
-    <title>Staff List</title>
+<meta charset="ISO-8859-1">
+<title>Book List</title>
 </head>
 <body>
 <div align="center">
-    <h1>Staff List</h1>
-    <br/>
-    <a href="/new">Create New Staff</a>
-    <table border="1" cellpadding="10" cellspacing="0">
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Email</th>
-            <th>Action</th>
-        </tr>
-        <tr th:each="staff : ${stafflist}">
-            <td th:text="${staff.id}"/>
-            <td th:text="${staff.name}"/>
-            <td th:text="${staff.age}"/>
-            <td th:text="${staff.email}"/>
-            <td>
-                <a th:href="@{'/edit/'   + ${staff.id}}">Edit</a>
-                <a th:href="@{'/delete/' + ${staff.id}}">Delete</a>
-            </td>
-        </tr>
-    </table>
+<h1>Book List</h1>
+<br/>
+<a href="/new">Create New Book</a>
+<table border="1" cellpadding="10" cellspacing="0">
+<tr>
+	<th>ID</th>
+	<th>Name</th>
+	<th>Author</th>
+	<th>Price</th>
+	<th>Action</th>
+</tr>
+<tr th:each ="book:${booklist}">
+	<td th:text="${book.id}"/>
+	<td th:text="${book.name}"/>
+	<td th:text="${book.author}"/>
+	<td th:text="${book.price}"/>
+	<td>
+		<a th:href="@{'/edit/' + ${book.id}}">Edit</a>
+		<a th:href="@{'/delete/' + ${book.id}}">Delete</a>
+	</td>
+	</tr>
+</table>
 </div>
 </body>
 </html>

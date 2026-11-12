@@ -53,8 +53,8 @@ Before running the programs, ensure your system has the following components ins
 | **2a** | Employee Data Processing | JSP, Scriptlets | Form handling, `Calendar` calculations | [Experiment-2a/](./Experiment-2a/) |
 | **2b** | Server-Side Validation | JSP, Regex | Data integrity, Regex sanitization | [Experiment-2b/](./Experiment-2b/) |
 | **3** | Student CRUD System | JSP, JDBC, MySQL | 3-Tier Architecture, DAO Pattern, SQL | [Experiment-3/](./Experiment-3/) |
-| **4** | Spring Boot MVC CRUD | Spring Boot, Thymeleaf, JPA | MVC Architecture, ORM, Two-way Binding | [Experiment-4/](./Experiment-4/) |
-| **5** | Spring Boot RESTful API | Spring Boot, REST, JPA | RESTful Endpoints, JSON, `ResponseEntity` | [Experiment-5/](./Experiment-5/) |
+| **4** | Spring Boot Book CRUD | Spring Boot, Thymeleaf, JPA | MVC Architecture, ORM, Two-way Binding | [Experiment-4/](./Experiment-4/) |
+| **5** | Mobile RESTful API | Spring Boot, REST, JPA | RESTful Endpoints, JSON, `ResponseEntity` | [Experiment-5/](./Experiment-5/) |
 
 ---
 
@@ -1188,48 +1188,14 @@ Student Records
 
 ## Experiment 4: Spring Boot + Thymeleaf CRUD Web Application
 
-### Aim & Concept
-Develop a full-stack web application using **Spring Boot**, **Spring MVC**, **Spring Data JPA**, **Hibernate**, and **Thymeleaf**:
-- Manage staff/book records with attributes: `id`, `name`, `age`, and `email`.
-- Use **Spring Data JPA** (`JpaRepository`) to eliminate boilerplate SQL/JDBC code.
-- Use **Thymeleaf** templates with two-way object data binding (`th:object`, `th:field`, `th:each`).
-- Use **Spring MVC** `@Controller` to handle routing (`/`, `/new`, `/save`, `/edit/{id}`, `/delete/{id}`).
+### Aim
+Develop a web application using Spring Boot to perform CRUD operations on **Book** information, using **Thymeleaf** (view), **Spring MVC** (controller), **Spring Data JPA + Hibernate** (data access) and **MySQL** (database). Book attributes stored: `id`, `name`, `author`, `price`.
 
-### Required Packages & Dependencies (`pom.xml`)
-```xml
-<dependencies>
-    <!-- Web: Spring MVC & Embedded Tomcat -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
-
-    <!-- Template Engine: Thymeleaf -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-thymeleaf</artifactId>
-    </dependency>
-
-    <!-- ORM: Spring Data JPA & Hibernate -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-data-jpa</artifactId>
-    </dependency>
-
-    <!-- MySQL JDBC Driver -->
-    <dependency>
-        <groupId>com.mysql</groupId>
-        <artifactId>mysql-connector-j</artifactId>
-        <scope>runtime</scope>
-    </dependency>
-</dependencies>
-```
-
----
+Folder: [Experiment-4/](./Experiment-4/) — see its README for Eclipse setup and run steps.
 
 ### Source Code
 
-#### 1. `Staff.java` (JPA Entity)
+#### `Book.java`
 ```java
 package com.example.demo;
 
@@ -1238,316 +1204,314 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
-/**
- * Experiment 4 - JPA Entity mapped to MySQL table.
- */
 @Entity
-public class Staff {
+public class Book {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String name;
-    private int age;
-    private String email;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	Long id;
+	String name;
+	String author;
+	int price;
 
-    public Staff() { }
+	public Book() {
+		// TODO Auto-generated constructor stub
+	}
 
-    // -------- Getters and Setters --------
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+	public Long getId() {
+		return id;
+	}
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-    public int getAge() { return age; }
-    public void setAge(int age) { this.age = age; }
+	public String getName() {
+		return name;
+	}
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+	public void setName(String name) {
+		this.name = name;
+	}
 
-    @Override
-    public String toString() {
-        return "Staff[id=" + id + ", name=" + name + ", age=" + age + ", email=" + email + "]";
-    }
+	public String getAuthor() {
+		return author;
+	}
+
+	public void setAuthor(String author) {
+		this.author = author;
+	}
+
+	public int getPrice() {
+		return price;
+	}
+
+	public void setPrice(int price) {
+		this.price = price;
+	}
+
+
 }
 ```
 
-#### 2. `StaffRepository.java` (Spring Data JPA)
+#### `BookRepository.java`
 ```java
 package com.example.demo;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-/**
- * JpaRepository provides ready-to-use CRUD methods:
- * findAll(), findById(), save(), deleteById(), existsById().
- */
-@Repository
-public interface StaffRepository extends JpaRepository<Staff, Long> {
+public interface BookRepository extends JpaRepository<Book, Long> {
+
 }
 ```
 
-#### 3. `StaffManager.java` (Service Layer)
+#### `BookManager.java`
 ```java
 package com.example.demo;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class StaffManager {
+public class BookManager {
 
-    @Autowired
-    private StaffRepository repository;
+	@Autowired
+	BookRepository repository;
 
-    public List<Staff> getAllStaff()     { return repository.findAll(); }
-    public Staff getStaffById(Long id)  { return repository.findById(id).get(); }
-    public void saveStaff(Staff staff)  { repository.save(staff); }
-    public void deleteStaff(Long id)   { repository.deleteById(id); }
+	public List<Book> getAllBook(){
+		return repository.findAll();
+	}
+
+	public Book getBookById(Long id) {
+		return repository.findById(id).get();
+	}
+
+	public void saveBook(Book book) {
+		repository.save(book);
+	}
+
+	public void deleteBook(Long id) {
+		repository.deleteById(id);
+	}
 }
 ```
 
-#### 4. `AppController.java` (Spring MVC Controller)
+#### `AppController.java`
 ```java
 package com.example.demo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class AppController {
 
-    @Autowired
-    private StaffManager manager;
+	@Autowired
+	BookManager manager;
 
-    // 1. List all staff
-    @GetMapping("/")
-    public String showHomePage(Model model) {
-        model.addAttribute("stafflist", manager.getAllStaff());
-        return "index";
-    }
+	@GetMapping("/")
+	public String showHomePage(Model model) {
+		model.addAttribute("booklist",manager.getAllBook());
+		return "index";
+	}
 
-    // 2. Show create form
-    @GetMapping("/new")
-    public String showCreatePage() {
-        return "create_book_form";
-    }
+	@GetMapping("/new")
+	public String showCreatePage() {
+		return "create_book_form";
+	}
 
-    // 3. Save staff (Create / Update)
-    @PostMapping("/save")
-    public String saveStaff(@ModelAttribute Staff staff) {
-        manager.saveStaff(staff);
-        return "redirect:/";
-    }
+	@PostMapping("/save")
+	public String saveBook(@ModelAttribute Book book) {
+		manager.saveBook(book);
+		return "redirect:/";
+	}
 
-    // 4. Show edit form
-    @GetMapping("/edit/{id}")
-    public String editStaff(@PathVariable Long id, Model model) {
-        model.addAttribute("staff", manager.getStaffById(id));
-        return "edit_form";
-    }
+	@GetMapping("/edit/{id}")
+	public String editBook(@PathVariable Long id, Model model) {
+		model.addAttribute("staff", manager.getBookById(id));
+		return "edit_form";
 
-    // 5. Delete staff
-    @GetMapping("/delete/{id}")
-    public String deleteStaff(@PathVariable Long id) {
-        manager.deleteStaff(id);
-        return "redirect:/";
-    }
+	}
+
+	@GetMapping("/delete/{id}")
+	public String deleteBook(@PathVariable Long id, Model model) {
+		manager.deleteBook(id);
+		return "redirect:/";
+
+	}
+
+
 }
 ```
 
-#### 5. `application.properties`
+#### `src/main/resources/application.properties`
 ```properties
-# MySQL Database Configuration
-spring.datasource.url=jdbc:mysql://localhost:3306/staffDB?createDatabaseIfNotExist=true&useSSL=false
+spring.datasource.url=jdbc:mysql://localhost:3306/spring
 spring.datasource.username=root
 spring.datasource.password=password
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-# Hibernate DDL Auto-Generation
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
 ```
 
-#### 6. `src/main/resources/templates/index.html`
+#### `templates/index.html`
 ```html
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="ISO-8859-1">
-    <title>Staff List</title>
+<meta charset="ISO-8859-1">
+<title>Book List</title>
 </head>
 <body>
 <div align="center">
-    <h1>Staff Management</h1>
-    <p><a href="/new">+ Create New Staff</a></p>
-    <table border="1" cellpadding="10" cellspacing="0">
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Email</th>
-            <th>Action</th>
-        </tr>
-        <tr th:each="staff : ${stafflist}">
-            <td th:text="${staff.id}">1</td>
-            <td th:text="${staff.name}">John</td>
-            <td th:text="${staff.age}">30</td>
-            <td th:text="${staff.email}">john@example.com</td>
-            <td>
-                <a th:href="@{'/edit/'   + ${staff.id}}">Edit</a> |
-                <a th:href="@{'/delete/' + ${staff.id}}">Delete</a>
-            </td>
-        </tr>
-    </table>
+<h1>Book List</h1>
+<br/>
+<a href="/new">Create New Book</a>
+<table border="1" cellpadding="10" cellspacing="0">
+<tr>
+	<th>ID</th>
+	<th>Name</th>
+	<th>Author</th>
+	<th>Price</th>
+	<th>Action</th>
+</tr>
+<tr th:each ="book:${booklist}">
+	<td th:text="${book.id}"/>
+	<td th:text="${book.name}"/>
+	<td th:text="${book.author}"/>
+	<td th:text="${book.price}"/>
+	<td>
+		<a th:href="@{'/edit/' + ${book.id}}">Edit</a>
+		<a th:href="@{'/delete/' + ${book.id}}">Delete</a>
+	</td>
+	</tr>
+</table>
 </div>
 </body>
 </html>
 ```
 
-#### 7. `src/main/resources/templates/create_book_form.html`
+#### `templates/create_book_form.html`
 ```html
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="ISO-8859-1">
-    <title>Create Staff</title>
+<meta charset="ISO-8859-1">
+<title>Create New Staff</title>
 </head>
 <body>
 <div align="center">
-    <h1>Create New Staff</h1>
-    <form action="/save" method="post">
-        <table border="0" cellpadding="8" cellspacing="0">
-            <tr><td>Name:</td>  <td><input type="text" name="name" required/></td></tr>
-            <tr><td>Age:</td>   <td><input type="number" name="age" required/></td></tr>
-            <tr><td>Email:</td> <td><input type="email" name="email" required/></td></tr>
-            <tr>
-                <td colspan="2" align="center">
-                    <button type="submit">Save</button>
-                </td>
-            </tr>
-        </table>
-    </form>
-    <p><a href="/">← Back to List</a></p>
+<h1>Create New Staff</h1>
+<br/>
+<form action="/save" method="post">
+<table border="0" cellpadding="10" cellspacing="10">
+	<tr>
+		<td>Name</td>
+		<td><Input type="text" name="name"/></td>
+	</tr>
+	<tr>
+		<td>Author</td>
+		<td><Input type="text" name="author"/></td>
+	</tr>
+	<tr>
+		<td>Price</td>
+		<td><Input type="text" name="price"/></td>
+	</tr>
+	<tr>
+		<td colspan="2" align="center">
+			<button type="submit">Save</button>
+		</td>
+	</tr>
+</table>
+</form>
 </div>
 </body>
 </html>
 ```
 
-#### 8. `src/main/resources/templates/edit_form.html`
+#### `templates/edit_form.html`
 ```html
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="ISO-8859-1">
-    <title>Edit Staff</title>
+<meta charset="ISO-8859-1">
+<title>Edit Staff Details</title>
 </head>
 <body>
 <div align="center">
-    <h1>Edit Staff Record</h1>
-    <form action="#" th:action="@{/save}" th:object="${staff}" method="post">
-        <table border="0" cellpadding="8" cellspacing="0">
-            <tr><td>ID:</td>    <td><input type="text" th:field="*{id}" readonly="readonly"/></td></tr>
-            <tr><td>Name:</td>  <td><input type="text" th:field="*{name}" required/></td></tr>
-            <tr><td>Age:</td>   <td><input type="number" th:field="*{age}" required/></td></tr>
-            <tr><td>Email:</td> <td><input type="email" th:field="*{email}" required/></td></tr>
-            <tr>
-                <td colspan="2" align="center">
-                    <button type="submit">Update</button>
-                </td>
-            </tr>
-        </table>
-    </form>
-    <p><a href="/">← Back to List</a></p>
+<h1>Edit Staff Details</h1>
+<br/>
+<form action="#" th:action="@{/save}" th:object="${staff}" method="post">
+<table border="0" cellpadding="10" cellspacing="0">
+	<tr>
+		<td>ID</td>
+		<td><input type="text" th:field="*{id}" readonly="readonly"/></td>
+	</tr>
+	<tr>
+		<td>Name</td>
+		<td><input type="text" th:field="*{name}"/></td>
+	</tr>
+	<tr>
+		<td>Author</td>
+		<td><input type="text" th:field="*{author}"/></td>
+	</tr>
+	<tr>
+		<td>Price</td>
+		<td><input type="text" th:field="*{price}"/></td>
+	</tr>
+	<tr>
+		<td colspan="2" align="center">
+			<button type="submit">Save</button>
+		</td>
+	</tr>
+</table>
+
+</form>
 </div>
 </body>
 </html>
 ```
 
----
+#### `MySQL (schema.sql)`
+```sql
+-- Run in the MySQL client (database: student)
+use student;
 
-### How to Create & Run in Eclipse
+create table book (id integer(4) primary key auto_increment,
+name varchar(50), author varchar(50), price integer(5));
 
-1. **Create Spring Starter Project**:
-   - Go to **File -> New -> Spring Starter Project** (or generate from [start.spring.io](https://start.spring.io) and import as Existing Maven Project).
-   - Dependencies: **Spring Web**, **Thymeleaf**, **Spring Data JPA**, **MySQL Driver**.
-2. **Add Files**:
-   - In `src/main/java/com/example/demo/`: `Staff.java`, `StaffRepository.java`, `StaffManager.java`, `AppController.java`.
-   - In `src/main/resources/application.properties`: Paste the database configuration.
-   - In `src/main/resources/templates/`: Add `index.html`, `create_book_form.html`, and `edit_form.html`.
-3. **Execute**:
-   - Right-click the Application class (e.g., `DemoApplication.java`) -> **Run As -> Spring Boot App**.
-   - Open browser: `http://localhost:8080/`.
+desc book;
 
----
-
-### Detailed Step-by-Step Explanation
-
-1. **Spring Data JPA Magic:**
-   - By creating `interface StaffRepository extends JpaRepository<Staff, Long>`, Spring Data dynamically generates proxy implementations for all database interactions at runtime without writing any SQL queries.
-2. **`@ModelAttribute`:**
-   - Automatically binds form fields from the incoming HTTP POST request into the properties of a `Staff` object.
-3. **Hibernate DDL Auto (`update`):**
-   - Automatically detects the `@Entity` annotation on `Staff` and creates or alters the `staff` table in MySQL if it doesn't already exist.
-
----
-
-### Sample Input & Expected Output
-
-#### Home Page (`http://localhost:8080/`):
-```text
-Staff Management
-+ Create New Staff
-
-+----+-------------------+-----+-----------------------+---------------+
-| ID | Name              | Age | Email                 | Action        |
-+----+-------------------+-----+-----------------------+---------------+
-| 1  | Hermione Granger  | 24  | hermione@ministry.gov | Edit | Delete |
-+----+-------------------+-----+-----------------------+---------------+
+select * from book;
 ```
-
----
 
 ### Viva Questions & Key Takeaways
 
-- **Q: What is Spring Boot?**
-  *A:* An opinionated extension of the Spring framework that provides automatic configuration, embedded web servers (Tomcat), and starter dependencies to eliminate boilerplate configuration.
-- **Q: What does `@Autowired` do?**
-  *A:* Instructs the Spring IoC container to inject the required bean dependency by type into the class field or constructor.
-- **Q: How does `redirect:/` differ from returning a view name like `"index"`?**
-  *A:* Returning `"index"` renders the view template directly on the current request. `redirect:/` sends an HTTP 302 redirect response instructing the browser to issue a fresh GET request to `/`, preventing accidental duplicate form submissions upon page refresh (Post/Redirect/Get pattern).
+- **Q: What does `JpaRepository<Book, Long>` provide?**
+  *A:* Ready-made CRUD methods (`findAll`, `findById`, `save`, `deleteById`) for the `Book` entity whose primary key type is `Long`, with no implementation class needed.
+- **Q: What does `@ModelAttribute Book book` do?**
+  *A:* Binds the submitted form fields (`name`, `author`, `price`, and `id` when editing) into a `Book` object.
+- **Q: Why does `/save` return `redirect:/`?**
+  *A:* Post/Redirect/Get: the browser is redirected to the list page so refreshing does not resubmit the form.
+- **Q: How does `save()` know whether to insert or update?**
+  *A:* If `id` is null it inserts; if `id` is set (edit form sends it) it updates that row.
 
 ---
 
 ## Experiment 5: Spring Boot RESTful API with MySQL & Error Handling
 
-### Aim & Concept
-Develop a production-grade **RESTful API** web service using Spring Boot:
-- Provide CRUD endpoints for mobile/staff resources producing and consuming **JSON**.
-- Implement standard HTTP methods:
-  - `GET /api/staff`: List all records.
-  - `GET /api/staff/{id}`: Fetch single record. Returns `200 OK` or `404 NOT FOUND`.
-  - `POST /api/staff`: Create new record. Returns `201 CREATED`.
-  - `PUT /api/staff`: Update existing record. Returns `200 OK` or `404 NOT FOUND`.
-  - `DELETE /api/staff/{id}`: Delete record. Returns `200 OK` or `404 NOT FOUND`.
-- Encapsulate robust error handling using `ResponseEntity` and `NoSuchElementException`.
-- Test the APIs using `curl` and Postman.
+### Aim
+Develop a Spring Boot application that provides **RESTful APIs** for CRUD operations on **Mobile** information using Spring Data JPA + Hibernate and MySQL, returning JSON, with error handling for record-not-found, demonstrated with **curl** and **Postman**. Mobile attributes stored: `id`, `name`, `model`, `osystem`.
 
-### Required Packages & Dependencies (`pom.xml`)
-- `org.springframework.boot:spring-boot-starter-web`
-- `org.springframework.boot:spring-boot-starter-data-jpa`
-- `com.mysql:mysql-connector-j`
-
----
+Folder: [Experiment-5/](./Experiment-5/) — see its README for setup, curl commands and Postman steps.
 
 ### Source Code
 
-#### 1. `Staff.java` (Entity)
+#### `Mobile.java`
 ```java
 package com.example.demo;
 
@@ -1557,38 +1521,55 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
-public class Staff {
+public class Mobile {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String name;
-    private int age;
-    private String email;
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	Long id;
+	String name;
+	int model;
+	String osystem;
 
-    public Staff() { }
+	public Mobile() {
+		// TODO Auto-generated constructor stub
+	}
 
-    public Staff(String name, int age, String email) {
-        this.name = name;
-        this.age = age;
-        this.email = email;
-    }
+	public Long getId() {
+		return id;
+	}
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+	public String getName() {
+		return name;
+	}
 
-    public int getAge() { return age; }
-    public void setAge(int age) { this.age = age; }
+	public void setName(String name) {
+		this.name = name;
+	}
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+	public int getModel() {
+		return model;
+	}
+
+	public void setModel(int model) {
+		this.model = model;
+	}
+
+	public String getOsystem() {
+		return osystem;
+	}
+
+	public void setOsystem(String osystem) {
+		this.osystem = osystem;
+	}
+
 }
 ```
 
-#### 2. `StaffRepository.java`
+#### `MobileRepository.java`
 ```java
 package com.example.demo;
 
@@ -1596,33 +1577,49 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface StaffRepository extends JpaRepository<Staff, Long> {
+public interface MobileRepository extends JpaRepository<Mobile, Long> {
+
 }
 ```
 
-#### 3. `StaffManager.java` (Service Layer)
+#### `MobileManager.java`
 ```java
 package com.example.demo;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
-public class StaffManager {
+public class MobileManager {
 
-    @Autowired
-    private StaffRepository repository;
+	@Autowired
+	MobileRepository repository;
 
-    public List<Staff> getAllStaff()     { return repository.findAll(); }
-    public Staff getStaffById(Long id)  { return repository.findById(id).get(); }
-    public void saveStaff(Staff staff)  { repository.save(staff); }
-    public void deleteStaff(Long id)   { repository.deleteById(id); }
-    public boolean exists(Long id)      { return repository.existsById(id); }
+	public List<Mobile> getAllMobile(){
+		return repository.findAll();
+	}
+
+	public Mobile getMobileById(Long id) {
+		return repository.findById(id).get();
+	}
+
+	public void saveMobile(Mobile mobile) {
+		repository.save(mobile);
+	}
+
+	public void deleteMobile(Long id) {
+		repository.deleteById(id);
+	}
+
+	public Boolean exists(Long id) {
+		return repository.existsById(id);
+	}
 }
 ```
 
-#### 4. `AppController.java` (`@RestController`)
+#### `AppController.java`
 ```java
 package com.example.demo;
 
@@ -1632,203 +1629,117 @@ import java.util.NoSuchElementException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Experiment 5 - RESTful API Controller with JSON output and HTTP status codes.
- */
 @RestController
-@RequestMapping("/api/staff")
 public class AppController {
 
-    @Autowired
-    private StaffManager manager;
+	@Autowired
+	MobileManager manager;
 
-    /* ---- 1. GET ALL: /api/staff ---- */
-    @GetMapping
-    public List<Staff> listAllStaff() {
-        return manager.getAllStaff();
-    }
+	@GetMapping("/mobile")
+	public List<Mobile> listAllMobile() {
+		return manager.getAllMobile();
+	}
 
-    /* ---- 2. GET BY ID: /api/staff/{id} ---- */
-    @GetMapping("/{id}")
-    public ResponseEntity<Staff> getStaff(@PathVariable Long id) {
-        try {
-            Staff staff = manager.getStaffById(id);
-            return new ResponseEntity<>(staff, HttpStatus.OK);
-        } catch (NoSuchElementException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-    }
+	@GetMapping("/mobile/{id}")
+	public ResponseEntity getMobile(@PathVariable Long id) {
+		try {
+			Mobile mobile = manager.getMobileById(id);
+			return new ResponseEntity<Mobile>(mobile,HttpStatus.OK);
+			}
+			catch(NoSuchElementException e) {
+				return new ResponseEntity<Mobile>(HttpStatus.NOT_FOUND);
+			}
+	}
 
-    /* ---- 3. POST: /api/staff (Create) ---- */
-    @PostMapping
-    public ResponseEntity<String> saveStaff(@RequestBody Staff staff) {
-        manager.saveStaff(staff);
-        return new ResponseEntity<>("Record created successfully", HttpStatus.CREATED);
-    }
+	@PostMapping("/mobile")
+	public void saveMobile(@RequestBody Mobile mobile) {
+		manager.saveMobile(mobile);
+	}
 
-    /* ---- 4. PUT: /api/staff (Update) ---- */
-    @PutMapping
-    public ResponseEntity<String> updateStaff(@RequestBody Staff staff) {
-        if (staff.getId() != null && manager.exists(staff.getId())) {
-            manager.saveStaff(staff);
-            return new ResponseEntity<>("Record updated successfully", HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Record not found to update", HttpStatus.NOT_FOUND);
-        }
-    }
+	@PutMapping("/mobile")
+	public void updateMobile(@RequestBody Mobile mobile) {
+		manager.saveMobile(mobile);
+	}
 
-    /* ---- 5. DELETE: /api/staff/{id} ---- */
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStaff(@PathVariable Long id) {
-        if (manager.exists(id)) {
-            manager.deleteStaff(id);
-            return new ResponseEntity<>(HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-    }
+
+	//Using <Mobile> Template for ResponseEntity is Optional here
+	@DeleteMapping("/mobile/{id}")
+	public ResponseEntity<Mobile> deleteMobile (@PathVariable Long id) {
+
+		if(manager.exists(id))
+		{
+			manager.deleteMobile(id);
+			return new ResponseEntity<Mobile>(HttpStatus.OK);
+		}
+		else {
+			return new ResponseEntity<Mobile>(HttpStatus.NOT_FOUND);
+		}
+	}
 }
 ```
 
-#### 5. `application.properties`
+#### `src/main/resources/application.properties`
 ```properties
-server.port=8080
-
-spring.datasource.url=jdbc:mysql://localhost:3306/staffDB?createDatabaseIfNotExist=true&useSSL=false
+spring.datasource.url=jdbc:mysql://localhost:3306/spring
 spring.datasource.username=root
 spring.datasource.password=password
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
 ```
 
----
+#### `MySQL (schema.sql)`
+```sql
+-- Run in the MySQL client (database: student)
+use student;
 
-### How to Create & Run in Eclipse
+create table mobile (id integer(4) primary key auto_increment,
+name varchar(50), model varchar(50), osystem varchar(50));
 
-1. In your Spring Boot project, place `Staff.java`, `StaffRepository.java`, `StaffManager.java`, and `AppController.java` under package `com.example.demo`.
-2. Ensure MySQL server is running locally on port `3306`.
-3. Right-click the Spring Boot Main class -> **Run As -> Spring Boot App**.
-4. The Tomcat server starts listening on port `8080`.
+desc mobile;
 
----
+select * from mobile;
+```
 
-### Step-by-Step API Testing with `curl` & Postman
+### Endpoints
 
-#### 1. Create a Record (POST)
-- **Method:** `POST`
-- **URL:** `http://localhost:8080/api/staff`
-- **Headers:** `Content-Type: application/json`
-- **Payload:**
-  ```json
-  {
-    "name": "Sarah Connor",
-    "age": 29,
-    "email": "sarah@resistance.org"
-  }
-  ```
-- **cURL Command:**
-  ```bash
-  curl -i -X POST http://localhost:8080/api/staff \
-    -H "Content-Type: application/json" \
-    -d '{"name": "Sarah Connor", "age": 29, "email": "sarah@resistance.org"}'
-  ```
-- **Expected Response:** `HTTP/1.1 201 Created` — `"Record created successfully"`
+| Method | URL | Response |
+|--------|-----|----------|
+| GET | `/mobile` | JSON list of all mobiles |
+| GET | `/mobile/{id}` | `200 OK` + JSON, or `404 Not Found` |
+| POST | `/mobile` | `200 OK` (inserted) |
+| PUT | `/mobile` | `200 OK` (updated) |
+| DELETE | `/mobile/{id}` | `200 OK`, or `404 Not Found` |
 
----
+### Testing with curl
 
-#### 2. Get All Records (GET)
-- **Method:** `GET`
-- **URL:** `http://localhost:8080/api/staff`
-- **cURL Command:**
-  ```bash
-  curl -i -X GET http://localhost:8080/api/staff
-  ```
-- **Expected Response (`200 OK`):**
-  ```json
-  [
-    {
-      "id": 1,
-      "name": "Sarah Connor",
-      "age": 29,
-      "email": "sarah@resistance.org"
-    }
-  ]
-  ```
+```bash
+curl -X POST http://localhost:8080/mobile -H "Content-Type: application/json" -d '{"name":"Galaxy S24","model":2024,"osystem":"Android"}'
+```
 
----
+```bash
+curl http://localhost:8080/mobile
+```
 
-#### 3. Get Record by ID (GET)
-- **cURL Command:**
-  ```bash
-  curl -i -X GET http://localhost:8080/api/staff/1
-  ```
-- **Expected Response (`200 OK`):**
-  ```json
-  {
-    "id": 1,
-    "name": "Sarah Connor",
-    "age": 29,
-    "email": "sarah@resistance.org"
-  }
-  ```
-
-- **Querying Non-Existent ID (e.g. `999`):**
-  ```bash
-  curl -i -X GET http://localhost:8080/api/staff/999
-  ```
-- **Expected Response:** `HTTP/1.1 404 Not Found`
-
----
-
-#### 4. Update a Record (PUT)
-- **Method:** `PUT`
-- **URL:** `http://localhost:8080/api/staff`
-- **cURL Command:**
-  ```bash
-  curl -i -X PUT http://localhost:8080/api/staff \
-    -H "Content-Type: application/json" \
-    -d '{"id": 1, "name": "Sarah Connor", "age": 30, "email": "sarah.c@resistance.org"}'
-  ```
-- **Expected Response:** `HTTP/1.1 200 OK` — `"Record updated successfully"`
-
----
-
-#### 5. Delete a Record (DELETE)
-- **Method:** `DELETE`
-- **URL:** `http://localhost:8080/api/staff/1`
-- **cURL Command:**
-  ```bash
-  curl -i -X DELETE http://localhost:8080/api/staff/1
-  ```
-- **Expected Response:** `HTTP/1.1 200 OK`
-
----
-
-### Detailed Step-by-Step Explanation
-
-1. **`@RestController` vs `@Controller`:**
-   - `@Controller` is used for traditional MVC applications where handler methods return view template names (e.g., HTML).
-   - `@RestController` combines `@Controller` and `@ResponseBody`. It serializes the return value of every method directly into JSON or XML format in the HTTP response body.
-2. **`@RequestBody` & `@PathVariable`:**
-   - `@RequestBody` triggers Spring's Jackson library to deserialize the raw incoming JSON payload into a Java POJO.
-   - `@PathVariable` extracts dynamic path segments from the URI template (e.g., `/api/staff/{id}`).
-3. **`ResponseEntity<T>`:**
-   - Represents the complete HTTP response, giving fine-grained control over the response body, headers, and HTTP status codes (`HttpStatus.OK`, `HttpStatus.CREATED`, `HttpStatus.NOT_FOUND`).
-
----
+```bash
+curl -i http://localhost:8080/mobile/999
+```
 
 ### Viva Questions & Key Takeaways
 
 - **Q: What is REST and what are its key principles?**
-  *A:* Representational State Transfer (REST) is an architectural style based on stateless communication, standard HTTP methods (GET, POST, PUT, DELETE), unique resource identification via URIs, and standard media types like JSON.
+  *A:* Representational State Transfer: stateless communication, standard HTTP methods (GET, POST, PUT, DELETE), resources identified by URIs, and standard media types like JSON.
+- **Q: What is `@RestController`?**
+  *A:* `@Controller` + `@ResponseBody`; return values are serialized to JSON instead of being resolved as view names.
+- **Q: How is "record not found" handled?**
+  *A:* `findById(id).get()` throws `NoSuchElementException` when no row exists; `getMobile` catches it and returns `404 NOT_FOUND`. `deleteMobile` checks `exists(id)` first and returns `404` if missing.
 - **Q: What is the semantic difference between `POST` and `PUT`?**
-  *A:* `POST` is used to create a new resource on the server (non-idempotent). `PUT` is used to update an existing resource or replace it completely (idempotent).
-- **Q: What HTTP status code should be returned when a resource is successfully created?**
-  *A:* `201 Created` (accompanied by a location header or the created entity in the body).
+  *A:* `POST` creates a new resource; `PUT` updates/replaces an existing one (idempotent).
 
 ---
 
@@ -1858,10 +1769,15 @@ INSERT INTO students (roll_no, name, email, age) VALUES
 -- ========================================================
 -- 2. Database for Experiments 4 & 5 (Spring Boot + JPA)
 -- ========================================================
-CREATE DATABASE IF NOT EXISTS staffDB;
-USE staffDB;
--- Note: Spring Boot automatically generates the 'staff' table
--- via 'spring.jpa.hibernate.ddl-auto=update'
+USE student;
+
+-- Experiment 4: Book
+create table book (id integer(4) primary key auto_increment,
+name varchar(50), author varchar(50), price integer(5));
+
+-- Experiment 5: Mobile
+create table mobile (id integer(4) primary key auto_increment,
+name varchar(50), model varchar(50), osystem varchar(50));
 ```
 
 ---

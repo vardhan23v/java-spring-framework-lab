@@ -6,62 +6,58 @@ import java.util.NoSuchElementException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Experiment 5 - RESTful Controller for CRUD operations on Staff/Mobile resources.
- * Supports GET (all & by id), POST, PUT, DELETE with HTTP status codes and error handling.
- */
 @RestController
-@RequestMapping("/api/staff")
 public class AppController {
 
-    @Autowired
-    private StaffManager manager;
+	@Autowired
+	MobileManager manager;
 
-    // GET /api/staff - Retrieve all records
-    @GetMapping
-    public List<Staff> listAllStaff() {
-        return manager.getAllStaff();
-    }
+	@GetMapping("/mobile")
+	public List<Mobile> listAllMobile() {
+		return manager.getAllMobile();
+	}
 
-    // GET /api/staff/{id} - Retrieve single record with 404 handling
-    @GetMapping("/{id}")
-    public ResponseEntity<Staff> getStaff(@PathVariable Long id) {
-        try {
-            Staff staff = manager.getStaffById(id);
-            return new ResponseEntity<>(staff, HttpStatus.OK);
-        } catch (NoSuchElementException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-    }
+	@GetMapping("/mobile/{id}")
+	public ResponseEntity getMobile(@PathVariable Long id) {
+		try {
+			Mobile mobile = manager.getMobileById(id);
+			return new ResponseEntity<Mobile>(mobile,HttpStatus.OK);
+			}
+			catch(NoSuchElementException e) {
+				return new ResponseEntity<Mobile>(HttpStatus.NOT_FOUND);
+			}
+	}
 
-    // POST /api/staff - Create new record
-    @PostMapping
-    public ResponseEntity<String> saveStaff(@RequestBody Staff staff) {
-        manager.saveStaff(staff);
-        return new ResponseEntity<>("Record created successfully", HttpStatus.CREATED);
-    }
+	@PostMapping("/mobile")
+	public void saveMobile(@RequestBody Mobile mobile) {
+		manager.saveMobile(mobile);
+	}
 
-    // PUT /api/staff - Update existing record
-    @PutMapping
-    public ResponseEntity<String> updateStaff(@RequestBody Staff staff) {
-        if (staff.getId() != null && manager.exists(staff.getId())) {
-            manager.saveStaff(staff);
-            return new ResponseEntity<>("Record updated successfully", HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Record not found to update", HttpStatus.NOT_FOUND);
-        }
-    }
+	@PutMapping("/mobile")
+	public void updateMobile(@RequestBody Mobile mobile) {
+		manager.saveMobile(mobile);
+	}
 
-    // DELETE /api/staff/{id} - Delete record by ID
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStaff(@PathVariable Long id) {
-        if (manager.exists(id)) {
-            manager.deleteStaff(id);
-            return new ResponseEntity<>(HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-    }
+
+	//Using <Mobile> Template for ResponseEntity is Optional here
+	@DeleteMapping("/mobile/{id}")
+	public ResponseEntity<Mobile> deleteMobile (@PathVariable Long id) {
+
+		if(manager.exists(id))
+		{
+			manager.deleteMobile(id);
+			return new ResponseEntity<Mobile>(HttpStatus.OK);
+		}
+		else {
+			return new ResponseEntity<Mobile>(HttpStatus.NOT_FOUND);
+		}
+	}
 }

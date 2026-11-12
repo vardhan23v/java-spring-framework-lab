@@ -1,188 +1,127 @@
-# Experiment 5: Spring Boot RESTful API with MySQL & Error Handling
+# Experiment 5: Spring Boot RESTful API for Mobile Information
 
-## 🎯 Aim & Objective
-Develop a production-grade **RESTful API** web service using **Spring Boot**:
-- Build CRUD endpoints producing and consuming **JSON** payloads.
-- Implement standard HTTP methods:
-  - `GET /api/staff` -> Retrieve all records (`200 OK`).
-  - `GET /api/staff/{id}` -> Retrieve record by ID (`200 OK` or `404 NOT FOUND`).
-  - `POST /api/staff` -> Create new record (`201 CREATED`).
-  - `PUT /api/staff` -> Update existing record (`200 OK` or `404 NOT FOUND`).
-  - `DELETE /api/staff/{id}` -> Delete record by ID (`200 OK` or `404 NOT FOUND`).
-- Encapsulate robust error handling using `ResponseEntity` and `NoSuchElementException`.
-- Demonstrate API functionality using `curl` and Postman.
+## 🎯 Aim
+Develop a Spring Boot application that provides **RESTful APIs** for performing CRUD operations on **Mobile** information. The application should use **Spring Data JPA** and **Hibernate** for data access to a **MySQL** database that stores Mobile details such as model name, model number, device operating system, manufacturer, and country of origin. JSON may be considered as the return value of the API. Encapsulate error handling for situations such as record not found. Demonstrate the APIs using the **curl** command and the **Postman** API testing tool.
+
+> The lab code stores `id`, `name` (model name), `model` (model number) and `osystem` (operating system) in the `mobile` table.
 
 ---
 
-## 📦 Required Dependencies (`pom.xml`)
+## 📁 Files in this folder
 
-```xml
-<dependencies>
-    <!-- Spring Boot Web Starter (REST controllers, Jackson JSON, Tomcat) -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
+| File | Where it goes in the Spring Boot project |
+|------|------------------------------------------|
+| [`Mobile.java`](./Mobile.java) | `src/main/java/com/example/demo/` |
+| [`MobileRepository.java`](./MobileRepository.java) | `src/main/java/com/example/demo/` |
+| [`MobileManager.java`](./MobileManager.java) | `src/main/java/com/example/demo/` |
+| [`AppController.java`](./AppController.java) | `src/main/java/com/example/demo/` |
+| [`application.properties`](./application.properties) | `src/main/resources/` |
+| [`schema.sql`](./schema.sql) | Run in the MySQL client |
 
-    <!-- Spring Data JPA & Hibernate ORM -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-data-jpa</artifactId>
-    </dependency>
+---
 
-    <!-- MySQL JDBC Driver -->
-    <dependency>
-        <groupId>com.mysql</groupId>
-        <artifactId>mysql-connector-j</artifactId>
-        <scope>runtime</scope>
-    </dependency>
-</dependencies>
+## 🛠 Eclipse Setup
+
+1. **File → New → Spring Starter Project**
+   - Type: Maven, Java 17, package `com.example.demo`
+   - Dependencies: **Spring Web**, **Spring Data JPA**, **MySQL Driver**
+2. Copy the four Java files into `src/main/java/com/example/demo/`.
+3. Edit `src/main/resources/application.properties` and add (change database name, username and password for your MySQL server):
+   ```properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/spring
+   spring.datasource.username=root
+   spring.datasource.password=password
+   ```
+
+---
+
+## 🗄 MySQL Server Database
+
+- Logging in to mysql
+  ```bash
+  mysql -u student -p
+  ```
+  password: `student`
+- Select the database for use
+  ```sql
+  use student;
+  ```
+- Create the table
+  ```sql
+  create table mobile (id integer(4) primary key auto_increment,
+  name varchar(50), model varchar(50), osystem varchar(50));
+  ```
+- Describe the table schema
+  ```sql
+  desc mobile;
+  ```
+- Display all rows
+  ```sql
+  select * from mobile;
+  ```
+
+> Make sure the database name in `spring.datasource.url` matches the database where you created the `mobile` table (e.g. `jdbc:mysql://localhost:3306/student`).
+
+---
+
+## 📡 REST Endpoints
+
+| Method | URL | Body | Response |
+|--------|-----|------|----------|
+| GET | `/mobile` | – | JSON list of all mobiles |
+| GET | `/mobile/{id}` | – | `200 OK` + JSON, or `404 Not Found` |
+| POST | `/mobile` | Mobile JSON | `200 OK` (record inserted) |
+| PUT | `/mobile` | Mobile JSON with `id` | `200 OK` (record updated) |
+| DELETE | `/mobile/{id}` | – | `200 OK`, or `404 Not Found` |
+
+**Error handling:** `getMobile` catches `NoSuchElementException` (thrown by `findById(id).get()` when no row exists) and returns `404`. `deleteMobile` checks `manager.exists(id)` first and returns `404` if the record is missing.
+
+---
+
+## 🚀 Run & Test with curl
+
+Start MySQL, then right-click the main class → **Run As → Spring Boot App** (server on port `8080`).
+
+```bash
+curl -X POST http://localhost:8080/mobile -H "Content-Type: application/json" -d '{"name":"Galaxy S24","model":2024,"osystem":"Android"}'
+```
+
+```bash
+curl http://localhost:8080/mobile
+```
+
+```bash
+curl -i http://localhost:8080/mobile/1
+```
+
+```bash
+curl -X PUT http://localhost:8080/mobile -H "Content-Type: application/json" -d '{"id":1,"name":"Galaxy S24 Ultra","model":2024,"osystem":"Android"}'
+```
+
+```bash
+curl -i -X DELETE http://localhost:8080/mobile/1
+```
+
+```bash
+curl -i http://localhost:8080/mobile/999
+```
+
+Expected for the last one (record not found):
+```text
+HTTP/1.1 404
+```
+
+Sample `GET /mobile` response:
+```json
+[
+  { "id": 1, "name": "Galaxy S24", "model": 2024, "osystem": "Android" }
+]
 ```
 
 ---
 
-## 🗄 Database Setup
+## 🧪 Testing with Postman
 
-```sql
-CREATE DATABASE IF NOT EXISTS staffDB;
-```
-*(Hibernate automatically manages table creation when `spring.jpa.hibernate.ddl-auto=update`).*
-
----
-
-## 🛠 Step-by-Step Eclipse Setup & File Creation
-
-### 1. Project Setup
-- In Eclipse, create a new **Spring Starter Project** named `SpringBootRESTApi` (or reuse the existing Spring Boot project).
-- Select dependencies: `Spring Web`, `Spring Data JPA`, and `MySQL Driver`.
-
-### 2. Add Java Source Files
-Under `src/main/java/com/example/demo/`:
-- `Staff.java`: Entity class. Copy from [`Staff.java`](./Staff.java).
-- `StaffRepository.java`: JPA repository interface. Copy from [`StaffRepository.java`](./StaffRepository.java).
-- `StaffManager.java`: Service class with `exists(Long id)` helper. Copy from [`StaffManager.java`](./StaffManager.java).
-- `AppController.java`: `@RestController` implementing RESTful endpoints. Copy from [`AppController.java`](./AppController.java).
-
-### 3. Configure `application.properties`
-In `src/main/resources/application.properties`:
-```properties
-server.port=8080
-
-spring.datasource.url=jdbc:mysql://localhost:3306/staffDB?createDatabaseIfNotExist=true&useSSL=false
-spring.datasource.username=root
-spring.datasource.password=password
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-```
-
----
-
-## 🚀 How to Run & Execute in Eclipse
-
-1. Ensure MySQL Server is running locally.
-2. In Eclipse, right-click the Application main class -> **Run As -> Spring Boot App**.
-3. The server starts on port `8080`.
-
----
-
-## 📡 API Testing Walkthrough (cURL & Postman)
-
-### 1. Create a Record (`POST`)
-- **Endpoint:** `POST http://localhost:8080/api/staff`
-- **Headers:** `Content-Type: application/json`
-- **cURL Command:**
-  ```bash
-  curl -i -X POST http://localhost:8080/api/staff \
-    -H "Content-Type: application/json" \
-    -d '{"name": "Sarah Connor", "age": 29, "email": "sarah@resistance.org"}'
-  ```
-- **Response:**
-  ```text
-  HTTP/1.1 201 Created
-  Record created successfully
-  ```
-
----
-
-### 2. Retrieve All Records (`GET`)
-- **Endpoint:** `GET http://localhost:8080/api/staff`
-- **cURL Command:**
-  ```bash
-  curl -i -X GET http://localhost:8080/api/staff
-  ```
-- **Response (`200 OK`):**
-  ```json
-  [
-    {
-      "id": 1,
-      "name": "Sarah Connor",
-      "age": 29,
-      "email": "sarah@resistance.org"
-    }
-  ]
-  ```
-
----
-
-### 3. Retrieve Record by ID (`GET`)
-- **Endpoint:** `GET http://localhost:8080/api/staff/1`
-- **cURL Command:**
-  ```bash
-  curl -i -X GET http://localhost:8080/api/staff/1
-  ```
-- **Response (`200 OK`):**
-  ```json
-  {
-    "id": 1,
-    "name": "Sarah Connor",
-    "age": 29,
-    "email": "sarah@resistance.org"
-  }
-  ```
-- **Testing 404 Error (Non-existent ID `999`):**
-  ```bash
-  curl -i -X GET http://localhost:8080/api/staff/999
-  ```
-  **Response:** `HTTP/1.1 404 Not Found`
-
----
-
-### 4. Update an Existing Record (`PUT`)
-- **Endpoint:** `PUT http://localhost:8080/api/staff`
-- **cURL Command:**
-  ```bash
-  curl -i -X PUT http://localhost:8080/api/staff \
-    -H "Content-Type: application/json" \
-    -d '{"id": 1, "name": "Sarah Connor", "age": 30, "email": "sarah.c@resistance.org"}'
-  ```
-- **Response (`200 OK`):**
-  ```text
-  Record updated successfully
-  ```
-
----
-
-### 5. Delete a Record (`DELETE`)
-- **Endpoint:** `DELETE http://localhost:8080/api/staff/1`
-- **cURL Command:**
-  ```bash
-  curl -i -X DELETE http://localhost:8080/api/staff/1
-  ```
-- **Response (`200 OK`):**
-  ```text
-  HTTP/1.1 200 OK
-  ```
-
----
-
-## 🔍 Code Walkthrough
-
-1. **`@RestController` vs `@Controller`:**
-   `@RestController` eliminates the need to annotate every method with `@ResponseBody`. Return types are automatically converted to JSON strings using Spring's integrated Jackson serializer.
-2. **`ResponseEntity<T>`:**
-   Allows programmatic control over the HTTP status codes returned to the client (`HttpStatus.OK`, `HttpStatus.CREATED`, `HttpStatus.NOT_FOUND`).
-3. **`@RequestBody` & `@PathVariable`:**
-   - `@RequestBody` deserializes incoming JSON payloads into Java POJOs.
-   - `@PathVariable` extracts URI path variables (e.g., `{id}`).
+1. Create a request, choose the method (GET / POST / PUT / DELETE) and enter the URL, e.g. `http://localhost:8080/mobile`.
+2. For POST and PUT: **Body → raw → JSON** and paste the Mobile JSON.
+3. Click **Send** and check the status code (200 / 404) and JSON response.
