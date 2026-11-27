@@ -1,74 +1,96 @@
-package com.studentcrud;
+
+package com.student.dao;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
-/**
- * Data-Access Object – all CRUD SQL lives here.
- */
 public class StudentDAO {
 
-    /* ---- CREATE ---- */
-    public void addStudent(Student student) {
-        String sql = "INSERT INTO students (roll_no, name, email, age) VALUES (?, ?, ?, ?)";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1,    student.getRollNo());
-            ps.setString(2, student.getName());
-            ps.setString(3, student.getEmail());
-            ps.setInt(4,    student.getAge());
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+    String url = "jdbc:mysql://localhost:3306/student?serverTimezone=UTC";
+    String user = "root";
+    String pass = "root123";
+
+    Connection getConnection() throws Exception {
+        Class.forName("com.mysql.jdbc.Driver");
+        return DriverManager.getConnection(url, user, pass);
     }
 
-    /* ---- READ (all) ---- */
-    public List<Student> getAllStudents() {
-        List<Student> students = new ArrayList<>();
-        String sql = "SELECT * FROM students";
-        try (Connection conn = DBConnection.getConnection();
-             Statement stmt  = conn.createStatement();
-             ResultSet rs    = stmt.executeQuery(sql)) {
-            while (rs.next()) {
-                Student s = new Student();
-                s.setRollNo(rs.getInt("roll_no"));
-                s.setName(rs.getString("name"));
-                s.setEmail(rs.getString("email"));
-                s.setAge(rs.getInt("age"));
-                students.add(s);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return students;
+    // CREATE
+    public int addStudent(int roll, String name, String email, int age)
+            throws Exception {
+
+        Connection con = getConnection();
+        PreparedStatement ps = con.prepareStatement(
+            "INSERT INTO students VALUES(?,?,?,?)");
+
+        ps.setInt(1, roll);
+        ps.setString(2, name);
+        ps.setString(3, email);
+        ps.setInt(4, age);
+
+        int n = ps.executeUpdate();
+        ps.close();
+        con.close();
+        return n;
     }
 
-    /* ---- UPDATE ---- */
-    public void updateStudent(Student student) {
-        String sql = "UPDATE students SET name = ?, email = ?, age = ? WHERE roll_no = ?";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, student.getName());
-            ps.setString(2, student.getEmail());
-            ps.setInt(3,    student.getAge());
-            ps.setInt(4,    student.getRollNo());
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
+    // READ
+    public List<String[]> getAllStudents() throws Exception {
+
+        List<String[]> list = new ArrayList<>();
+
+        Connection con = getConnection();
+        Statement st = con.createStatement();
+        ResultSet rs = st.executeQuery("SELECT * FROM students");
+
+        while (rs.next()) {
+            String[] s = {
+                rs.getString("roll_no"),
+                rs.getString("name"),
+                rs.getString("email"),
+                rs.getString("age")
+            };
+            list.add(s);
         }
+
+        rs.close();
+        st.close();
+        con.close();
+
+        return list;
     }
 
-    /* ---- DELETE ---- */
-    public void deleteStudent(int rollNo) {
-        String sql = "DELETE FROM students WHERE roll_no = ?";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, rollNo);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+    // UPDATE
+    public int updateStudent(int roll, String name, String email, int age)
+            throws Exception {
+
+        Connection con = getConnection();
+        PreparedStatement ps = con.prepareStatement(
+            "UPDATE students SET name=?, email=?, age=? WHERE roll_no=?");
+
+        ps.setString(1, name);
+        ps.setString(2, email);
+        ps.setInt(3, age);
+        ps.setInt(4, roll);
+
+        int n = ps.executeUpdate();
+        ps.close();
+        con.close();
+        return n;
+    }
+
+    // DELETE
+    public int deleteStudent(int roll) throws Exception {
+
+        Connection con = getConnection();
+        PreparedStatement ps = con.prepareStatement(
+            "DELETE FROM students WHERE roll_no=?");
+
+        ps.setInt(1, roll);
+
+        int n = ps.executeUpdate();
+        ps.close();
+        con.close();
+        return n;
     }
 }
